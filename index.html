@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>LGPD: 30 questões com gabarito e modo escuro | Lei 13.709/2018</title>
+    <title>LGPD: 30 questões com gabarito + PDF ao lado | Lei 13.709/2018</title>
     <style>
         * {
             margin: 0;
@@ -27,6 +27,7 @@
             --btn-secondary-bg: #eef2ff;
             --btn-secondary-text: #1e6f9f;
             --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --pdf-bg: #fefefe;
         }
 
         body.dark {
@@ -44,25 +45,117 @@
             --btn-secondary-bg: #2d3a5e;
             --btn-secondary-text: #b9e6ff;
             --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --pdf-bg: #1e293b;
         }
 
         body {
             background: var(--bg-body);
             color: var(--text-primary);
             font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            padding: 2rem 1rem;
+            padding: 1.5rem;
         }
 
-        .container {
-            max-width: 1100px;
+        /* Layout principal com duas colunas (simulador + PDF) */
+        .main-layout {
+            max-width: 1600px;
             margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+        }
+
+        /* Coluna do simulador de questões */
+        .quiz-col {
+            flex: 2.5;
+            min-width: 280px;
+        }
+
+        /* Coluna do PDF (lado direito) */
+        .pdf-col {
+            flex: 1.3;
+            min-width: 300px;
+            position: sticky;
+            top: 1.5rem;
+            align-self: flex-start;
+            max-height: calc(100vh - 3rem);
+        }
+
+        /* Card do container original (simulador) - adaptado para nova estrutura */
+        .container {
             background: var(--bg-card);
             border-radius: 2rem;
             box-shadow: var(--shadow-sm);
             padding: 1.8rem 2rem;
             border: 1px solid var(--border-light);
+            width: 100%;
         }
 
+        /* Ajustes para o container não ter max-width interno */
+        .container {
+            max-width: none;
+            margin: 0;
+        }
+
+        /* Card do visualizador PDF */
+        .pdf-card {
+            background: var(--bg-card);
+            border-radius: 1.5rem;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-height: calc(100vh - 3rem);
+        }
+
+        .pdf-header {
+            padding: 1rem 1.5rem;
+            background: var(--btn-secondary-bg);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .pdf-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pdf-download {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .pdf-download:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .pdf-iframe {
+            width: 100%;
+            flex: 1;
+            min-height: 550px;
+            border: none;
+            background: var(--pdf-bg);
+        }
+
+        /* Estilos originais do quiz (mantidos intactos) */
         h1 {
             font-size: 1.8rem;
             margin-bottom: 0.25rem;
@@ -229,12 +322,31 @@
 
         footer {
             text-align: center;
-            margin-top: 2.5rem;
+            margin-top: 2rem;
             font-size: 0.75rem;
             color: var(--text-secondary);
+            padding: 1rem 0;
+            border-top: 1px solid var(--border-light);
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
-        @media (max-width: 700px) {
+        /* Responsividade: em telas menores, colunas empilham e PDF perde sticky */
+        @media (max-width: 900px) {
+            body {
+                padding: 1rem;
+            }
+            .main-layout {
+                flex-direction: column;
+            }
+            .pdf-col {
+                position: static;
+                max-height: none;
+            }
+            .pdf-iframe {
+                min-height: 480px;
+            }
             .container {
                 padding: 1rem;
             }
@@ -245,24 +357,51 @@
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>
-        📋 LGPD - Lei Geral de Proteção de Dados (13.709/2018)
-        <button class="theme-toggle" id="darkModeToggle">🌓 Dark / Light</button>
-    </h1>
-    <div class="sub">30 questões objetivas com fundamentação legal • alternativas A a E</div>
+<div class="main-layout">
+    <!-- COLUNA ESQUERDA: SIMULADOR DE QUESTÕES -->
+    <div class="quiz-col">
+        <div class="container">
+            <h1>
+                📋 LGPD - Lei Geral de Proteção de Dados (13.709/2018)
+                <button class="theme-toggle" id="darkModeToggle">🌓 Dark / Light</button>
+            </h1>
+            <div class="sub">30 questões objetivas com fundamentação legal • alternativas A a E</div>
 
-    <div class="quiz-header">
-        <div class="stats" id="progressStats">✅ 0 de 30 respondidas</div>
-        <div class="btn-group">
-            <button id="showAllAnswersBtn" class="outline">📖 Mostrar todas as respostas</button>
-            <button id="resetQuizBtn">🔄 Reiniciar respostas</button>
+            <div class="quiz-header">
+                <div class="stats" id="progressStats">✅ 0 de 30 respondidas</div>
+                <div class="btn-group">
+                    <button id="showAllAnswersBtn" class="outline">📖 Mostrar todas as respostas</button>
+                    <button id="resetQuizBtn">🔄 Reiniciar respostas</button>
+                </div>
+            </div>
+
+            <div id="questionsContainer"></div>
+            <!-- O footer será movido para fora do container global, mas mantemos dentro do container apenas o conteúdo do quiz -->
         </div>
     </div>
 
-    <div id="questionsContainer"></div>
-    <footer>Base legal: Lei 13.709/2018 (com alterações da Lei 13.853/2019). Cada explicação cita fundamentos e artigos relevantes.</footer>
+    <!-- COLUNA DIREITA: VISUALIZADOR DO PDF (lgpd.pdf) -->
+    <div class="pdf-col">
+        <div class="pdf-card">
+            <div class="pdf-header">
+                <h3>
+                    📄 Lei nº 13.709/2018 (LGPD)
+                    <span style="font-size:0.7rem; font-weight:normal;">texto oficial</span>
+                </h3>
+                <a href="lgpd.pdf" download class="pdf-download" title="Baixar PDF">⬇ Download</a>
+            </div>
+            <iframe class="pdf-iframe" src="lgpd.pdf" title="LGPD - Lei Geral de Proteção de Dados">
+                Seu navegador não suporta iframes para exibição de PDF. 
+                <a href="lgpd.pdf">Clique aqui para baixar o arquivo.</a>
+            </iframe>
+        </div>
+    </div>
 </div>
+
+<footer>
+    Base legal: Lei 13.709/2018 (com alterações da Lei 13.853/2019). Cada explicação cita fundamentos e artigos relevantes. 
+    <span style="display: inline-block; margin-left: 0.5rem;">📄 PDF ao lado: consulta direta ao texto da lei.</span>
+</footer>
 
 <script>
     // --------------------------------------------------------------
@@ -301,9 +440,9 @@
         { text: "A LGPD determina que o tratamento de dados pessoais para fins de segurança pública e defesa nacional:", options: ["A) Segue integralmente todas as regras da lei", "B) É regulado por legislação específica e pode ter procedimentos simplificados", "C) É vedado", "D) Depende de autorização judicial individual", "E) Não se aplica a órgãos de inteligência"], correct: "B", explanation: "Art. 4º, §1º: o tratamento para fins exclusivos de segurança pública, defesa nacional, segurança do Estado e atividades de investigação rege-se por legislação específica, que deve observar os princípios gerais da LGPD." }
     ];
 
-    // Garantir que todas as questões tenham explicação válida
-    let userAnswers = new Array(questions.length).fill(null);  // armazena alternativa marcada (ex: "A")
-    let answerRevealed = new Array(questions.length).fill(false); // se já mostrou explicação após marcar
+    // Estado do quiz
+    let userAnswers = new Array(questions.length).fill(null);
+    let answerRevealed = new Array(questions.length).fill(false);
 
     const container = document.getElementById("questionsContainer");
     const progressSpan = document.getElementById("progressStats");
@@ -327,9 +466,9 @@
             const optionsDiv = document.createElement("div");
             optionsDiv.className = "options";
             q.options.forEach(opt => {
-                const optLetter = opt.charAt(0); // "A)", "B)" ... extrai letra
+                const optLetter = opt.charAt(0);
                 const letter = optLetter;
-                const optText = opt.substring(2).trim(); // remove "A) "
+                const optText = opt.substring(2).trim();
                 const wrapper = document.createElement("div");
                 wrapper.className = "option";
                 const radio = document.createElement("input");
@@ -358,7 +497,7 @@
             explDiv.className = "explanation";
             explDiv.id = `expl_${idx}`;
             if (answerRevealed[idx] && userAnswers[idx]) {
-                updateExplanation(idx, card); // preenche já
+                updateExplanation(idx, card);
             }
 
             card.appendChild(numSpan);
@@ -401,52 +540,30 @@
     }
 
     function showAllCorrectAnswers() {
-        // revela todas as respostas corretas sem alterar as escolhas
         for (let i = 0; i < questions.length; i++) {
             if (userAnswers[i] === null) {
-                userAnswers[i] = ""; // não marca nada, mas força explicação mostrando correta
+                userAnswers[i] = "";
                 answerRevealed[i] = true;
             } else {
                 answerRevealed[i] = true;
             }
             const card = document.querySelector(`.question-card[data-qidx="${i}"]`);
-            if (card) {
-                // Atualiza visual da explicação
-                const explDiv = document.getElementById(`expl_${i}`);
-                if (explDiv) {
-                    const isCorrect = (userAnswers[i] === questions[i].correct);
-                    let correctLetter = questions[i].correct;
-                    let explanationHtml = `<strong>📘 Gabarito: ${correctLetter}</strong><br>${questions[i].explanation}`;
-                    if (userAnswers[i] && userAnswers[i] !== correctLetter) {
-                        explanationHtml = `<strong>⚠️ Sua marcação: ${userAnswers[i]} | Correta: ${correctLetter}</strong><br>${questions[i].explanation}`;
-                        explDiv.className = "explanation show wrong-exp";
-                    } else if (userAnswers[i] === correctLetter) {
-                        explDiv.className = "explanation show correct-exp";
-                    } else {
-                        explDiv.className = "explanation show";
-                    }
-                    explDiv.innerHTML = explanationHtml;
-                }
-            }
+            if (card) updateExplanation(i, card);
         }
         updateProgress();
-        // re-render para garantir? não precisa, apenas atualiza via DOM
-        // Mas radios não são alterados, só as explicações.
-        // Para manter coerência, forçar atualização nas explicações sem re-render total.
         for (let i=0; i<questions.length; i++) {
             const card = document.querySelector(`.question-card[data-qidx="${i}"]`);
             if(card) updateExplanation(i, card);
         }
     }
 
-    // Dark mode toggle
+    // Dark mode
     const darkToggle = document.getElementById("darkModeToggle");
     darkToggle.addEventListener("click", () => {
         document.body.classList.toggle("dark");
         const isDark = document.body.classList.contains("dark");
         localStorage.setItem("lgpdTheme", isDark ? "dark" : "light");
     });
-    // load theme
     if (localStorage.getItem("lgpdTheme") === "dark") {
         document.body.classList.add("dark");
     }
