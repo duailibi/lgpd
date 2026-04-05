@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LGPD: 30 questões com gabarito e modo escuro | Lei 13.709/2018</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s;
+        }
+
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --border-light: #e2e8f0;
+            --accent: #1e6f9f;
+            --accent-hover: #0f4c6e;
+            --correct-bg: #e0f2e7;
+            --wrong-bg: #ffe6e5;
+            --correct-border: #2b7e3a;
+            --wrong-border: #b91c1c;
+            --btn-secondary-bg: #eef2ff;
+            --btn-secondary-text: #1e6f9f;
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-light: #334155;
+            --accent: #38bdf8;
+            --accent-hover: #7dd3fc;
+            --correct-bg: #1e3a2f;
+            --wrong-bg: #3b1e1e;
+            --correct-border: #4caf50;
+            --wrong-border: #ef5350;
+            --btn-secondary-bg: #2d3a5e;
+            --btn-secondary-text: #b9e6ff;
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: 2rem;
+            box-shadow: var(--shadow-sm);
+            padding: 1.8rem 2rem;
+            border: 1px solid var(--border-light);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .sub {
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 1rem;
+            margin-bottom: 1.8rem;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle {
+            background: var(--btn-secondary-bg);
+            border: none;
+            border-radius: 3rem;
+            padding: 0.5rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--accent);
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-light);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats {
+            background: var(--btn-secondary-bg);
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        button.outline {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        button.outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 1.5rem;
+            padding: 1.3rem 1.5rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .q-num {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+            margin-bottom: 0.6rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            margin: 0.8rem 0 0.5rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            cursor: pointer;
+            padding: 0.3rem 0;
+        }
+
+        .option input {
+            margin-top: 0.2rem;
+            width: 1.1rem;
+            height: 1.1rem;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .option label {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .explanation {
+            margin-top: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            background: var(--btn-secondary-bg);
+            border-left: 4px solid var(--accent);
+            display: none;
+            color: var(--text-primary);
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation.correct-exp {
+            background: var(--correct-bg);
+            border-left-color: var(--correct-border);
+        }
+
+        .explanation.wrong-exp {
+            background: var(--wrong-bg);
+            border-left-color: var(--wrong-border);
+        }
+
+        hr {
+            margin: 1rem 0;
+            border-color: var(--border-light);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 1rem;
+            }
+            .question-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>
+        📋 LGPD - Lei Geral de Proteção de Dados (13.709/2018)
+        <button class="theme-toggle" id="darkModeToggle">🌓 Dark / Light</button>
+    </h1>
+    <div class="sub">30 questões objetivas com fundamentação legal • alternativas A a E</div>
+
+    <div class="quiz-header">
+        <div class="stats" id="progressStats">✅ 0 de 30 respondidas</div>
+        <div class="btn-group">
+            <button id="showAllAnswersBtn" class="outline">📖 Mostrar todas as respostas</button>
+            <button id="resetQuizBtn">🔄 Reiniciar respostas</button>
+        </div>
+    </div>
+
+    <div id="questionsContainer"></div>
+    <footer>Base legal: Lei 13.709/2018 (com alterações da Lei 13.853/2019). Cada explicação cita fundamentos e artigos relevantes.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 30 questões completas sobre LGPD (A a E) com explicações robustas
+    // --------------------------------------------------------------
+    const questions = [
+        { text: "A LGPD (Lei 13.709/2018) estabelece que o tratamento de dados pessoais deve observar a boa-fé e os seguintes princípios, EXCETO:", options: ["A) Finalidade", "B) Necessidade", "C) Livre acesso (aos dados pelos titulares)", "D) Comercialização irrestrita", "E) Transparência"], correct: "D", explanation: "A comercialização irrestrita de dados pessoais não é um princípio da LGPD. Os princípios expressos no art. 6º incluem finalidade, adequação, necessidade, livre acesso, qualidade, transparência, segurança, prevenção, não discriminação e prestação de contas." },
+        { text: "Segundo a LGPD, o tratamento de dados pessoais sensíveis (como origem racial, convicção religiosa, saúde) só poderá ocorrer em hipóteses específicas. Qual das alternativas NÃO é autorizada como base legal para tratamento de dados sensíveis?", options: ["A) Consentimento específico e destacado do titular", "B) Exercício regular de direitos em processo judicial", "C) Garantia da prevenção à fraude e proteção do crédito", "D) Estudos por órgão de pesquisa (garantia de anonimização)", "E) Proteção da vida ou da incolumidade física do titular"], correct: "C", explanation: "A proteção ao crédito (art. 7º, inciso V) é base legal para dados pessoais comuns, mas não para dados sensíveis. Dados sensíveis têm regime mais restrito (art. 11). As demais hipóteses estão previstas no art. 11, II." },
+        { text: "A Autoridade Nacional de Proteção de Dados (ANPD) é órgão da administração pública federal responsável por zelar pela aplicação da LGPD. Entre suas competências NÃO se inclui:", options: ["A) Aplicar sanções administrativas", "B) Editar regulamentos e procedimentos sobre proteção de dados", "C) Julgar recursos de decisões sobre direito de petição de titulares", "D) Determinar ao controlador a realização de relatório de impacto", "E) Elaborar súmulas com efeito vinculante para todos os órgãos públicos estaduais"], correct: "E", explanation: "A ANPD não possui poder para editar súmulas com efeito vinculante geral. Suas competências estão no art. 55-J da LGPD: fiscalizar, aplicar sanções, orientar, editar regulamentos, etc. Súmulas vinculantes são típicas do STF." },
+        { text: "O encarregado pelo tratamento de dados pessoais (Data Protection Officer - DPO) tem como função, nos termos da LGPD:", options: ["A) Responsabilizar-se pessoalmente por qualquer vazamento de dados", "B) Atuar como canal de comunicação entre o controlador, titulares e ANPD", "C) Substituir o controlador nas decisões sobre compartilhamento internacional", "D) Impor multas administrativas aos funcionários descuidados", "E) Impedir qualquer transferência internacional de dados"], correct: "B", explanation: "Art. 41 da LGPD: o encarregado é indicado pelo controlador e atua como canal de comunicação com os titulares e com a ANPD, além de receber reclamações e orientar os funcionários. Não responde pessoalmente por danos (a responsabilidade é do controlador/operador)." },
+        { text: "O tratamento de dados pessoais realizado para o cumprimento de obrigação legal pelo controlador:", options: ["A) Depende sempre de consentimento expresso", "B) Dispensa o consentimento do titular, desde que haja previsão legal", "C) É vedado pela LGPD", "D) Só pode ser feito mediante autorização judicial", "E) Exige contrato específico entre as partes"], correct: "B", explanation: "Art. 7º, II da LGPD: o tratamento pode ser realizado para cumprimento de obrigação legal ou regulatória pelo controlador, sendo uma base legal independente de consentimento." },
+        { text: "O titular dos dados tem direito à confirmação da existência de tratamento, acesso aos dados, correção e portabilidade. A portabilidade de dados pessoais, segundo a LGPD:", options: ["A) Deve ser realizada em formato estruturado, de uso comum e leitura automática", "B) É limitada apenas a dados sensíveis", "C) Pode ser recusada por qualquer motivo pelo controlador", "D) Depende obrigatoriamente de nova autorização judicial", "E) Só se aplica a empresas públicas"], correct: "A", explanation: "Art. 18, VI: portabilidade dos dados a outro fornecedor de serviço ou produto, mediante requisição, em formato estruturado, de uso comum e leitura automática, observados os segredos comercial e industrial." },
+        { text: "A LGPD define que o agente de tratamento responsável pela coleta e tomada de decisões referentes ao tratamento é o:", options: ["A) Operador", "B) Encarregado", "C) Controlador", "D) Auditor", "E) Titular"], correct: "C", explanation: "Art. 5º, VI: controlador é a pessoa natural ou jurídica a quem competem as decisões referentes ao tratamento de dados pessoais. Operador (inciso VII) realiza o tratamento em nome do controlador." },
+        { text: "Sobre o consentimento do titular, a LGPD exige que:", options: ["A) Seja sempre por escrito e com firma reconhecida", "B) Seja fornecido de forma gratuita, mas pode ser revogado apenas judicialmente", "C) Deve ser inequívoco, livre e informado, podendo ser revogado a qualquer momento", "D) Não se aplica a crianças e adolescentes", "E) Basta cláusula geral em contrato de adesão"], correct: "C", explanation: "Art. 8º: o consentimento deve ser fornecido por escrito ou por outro meio que demonstre a manifestação livre, informada e inequívoca, podendo ser revogado a qualquer momento mediante manifestação expressa." },
+        { text: "A ANPD pode aplicar sanções administrativas, como advertência, multa simples e multa diária. O valor máximo da multa por infração à LGPD é:", options: ["A) R$ 50.000,00 por infração", "B) 2% do faturamento do grupo econômico no Brasil no último exercício, limitado a R$ 50 milhões", "C) 5% do faturamento mundial, sem limite", "D) R$ 10 milhões fixos", "E) 10% do faturamento estadual"], correct: "B", explanation: "Art. 52, §2º: multa simples de até 2% do faturamento do grupo econômico no Brasil no último exercício, limitada a R$ 50.000.000,00 por infração." },
+        { text: "A transferência internacional de dados pessoais somente é permitida pela LGPD quando:", options: ["A) O país estrangeiro assegura grau de proteção adequado (avaliado pela ANPD)", "B) Houver consentimento específico do titular", "C) Necessária para cooperação jurídica internacional", "D) Todas as alternativas estão corretas (adequação, consentimento, cláusulas contratuais, etc.)", "E) Apenas mediante autorização do Poder Judiciário"], correct: "D", explanation: "Art. 33: a transferência internacional é permitida mediante nível de proteção adequado, cláusulas contratuais específicas, normas corporativas, consentimento específico, ou outras hipóteses do art. 33 (cooperação internacional, execução de políticas públicas, etc.). Todas as alternativas A, B e C são válidas." },
+        { text: "Sobre os dados pessoais de crianças e adolescentes, a LGPD determina que seu tratamento deve ser realizado:", options: ["A) Com o consentimento específico e em destaque dado por pelo menos um dos pais ou responsável legal", "B) Somente mediante autorização judicial", "C) É vedado qualquer tipo de tratamento", "D) Pode ser feito sem consentimento, desde que para fins comerciais", "E) Apenas por escolas públicas"], correct: "A", explanation: "Art. 14: o tratamento de dados pessoais de crianças e adolescentes deve ser realizado em seu melhor interesse, com consentimento específico e destacado de um dos pais ou responsável legal." },
+        { text: "O relatório de impacto à proteção de dados pessoais (RIPD) é exigido quando:", options: ["A) O tratamento envolver dados anonimizados", "B) O controlador utiliza dados de fontes públicas", "C) O tratamento representar riscos elevados à garantia dos titulares, a critério da ANPD", "D) Sempre, independentemente da situação", "E) Apenas para dados sensíveis de saúde"], correct: "C", explanation: "Art. 38: a ANPD pode determinar que o controlador elabore relatório de impacto para tratamento de dados, especialmente quando houver alto risco aos direitos dos titulares." },
+        { text: "De acordo com a LGPD, o agente de tratamento que causar danos materiais, morais ou individuais em razão de violação responde:", options: ["A) Objetivamente, salvo se comprovar que não realizou o tratamento", "B) Subjetivamente, apenas com dolo", "C) Nunca responde solidariamente", "D) Exclusivamente na esfera administrativa", "E) Apenas o operador responde"], correct: "A", explanation: "Art. 42: o controlador e o operador respondem solidariamente pelos danos causados, com responsabilidade objetiva (independente de culpa), salvo nas exceções legais." },
+        { text: "A hipótese de tratamento de dados para 'proteção do crédito' é uma base legal prevista no art. 7º. Neste caso:", options: ["A) O titular perde o direito de acesso", "B) O consentimento é sempre obrigatório", "C) Pode ser utilizado inclusive para dados sensíveis", "D) Não depende de consentimento, mas deve haver comunicação prévia", "E) É vedado pela LGPD"], correct: "D", explanation: "Art. 7º, inciso V: proteção do crédito, incluindo o disposto no CDC. Não depende de consentimento, mas o controlador deve observar os direitos do titular, como acesso e transparência." },
+        { text: "Qual das seguintes condutas configura violação à LGPD referente à segurança de dados?", options: ["A) Utilizar criptografia nos dados armazenados", "B) Adotar medidas de segurança técnicas e administrativas para proteger dados pessoais", "C) Manter registro de operações de tratamento de dados", "D) Deixar de comunicar a ANPD e o titular em caso de incidente de segurança com risco relevante", "E) Nomear encarregado (DPO)"], correct: "D", explanation: "Art. 48: o controlador deve comunicar à ANPD e ao titular a ocorrência de incidente de segurança que possa acarretar risco ou dano relevante. A omissão constitui infração." },
+        { text: "A LGPD se aplica a operações de tratamento realizadas por pessoa natural para fins exclusivamente particulares e não econômicos?", options: ["A) Sim, integralmente", "B) Sim, apenas para dados sensíveis", "C) Não, pois é exceção prevista no art. 4º, inciso I", "D) Sim, mas só para microempresas", "E) Depende de decisão da ANPD"], correct: "C", explanation: "Art. 4º, I: a LGPD não se aplica ao tratamento de dados pessoais realizado por pessoa natural para fins exclusivamente particulares e não econômicos." },
+        { text: "O direito do titular à oposição ao tratamento de dados ocorre quando:", options: ["A) O tratamento viola qualquer disposição legal", "B) O tratamento é baseado no consentimento e este foi revogado", "C) O tratamento é para fins de marketing, caso em que o titular pode se opor a qualquer momento", "D) Todas as anteriores", "E) Apenas quando houver determinação judicial"], correct: "C", explanation: "Art. 18, §2º: o titular pode se opor ao tratamento realizado com base no consentimento, bem como nas hipóteses de legítimo interesse, especialmente para marketing direto. A oposição deve ser acatada pelo controlador." },
+        { text: "Segundo a LGPD, a eliminação dos dados pessoais tratados com base no consentimento é direito do titular, devendo ocorrer:", options: ["A) Após 1 ano da revogação", "B) Imediatamente mediante requisição, exceto nas hipóteses de conservação previstas em lei", "C) Apenas com autorização judicial", "D) Após decisão do encarregado", "E) Somente se houver pedido formal por escrito com firma"], correct: "B", explanation: "Art. 18, IV: o titular tem direito à eliminação dos dados pessoais tratados com o consentimento, exceto nas hipóteses de conservação previstas no art. 16 (cumprimento de obrigação legal, etc.)." },
+        { text: "A definição de 'dado pessoal sensível' inclui informação sobre:", options: ["A) Nome e CPF", "B) Endereço de e-mail corporativo", "C) Convicção religiosa, filiação sindical e dados genéticos", "D) Preferências de consumo", "E) Número de telefone comercial"], correct: "C", explanation: "Art. 5º, II: dado pessoal sensível é aquele sobre origem racial ou étnica, convicção religiosa, opinião política, filiação sindical, dados genéticos, biométricos, relativos à saúde ou vida sexual." },
+        { text: "A respeito dos princípios da LGPD, a 'necessidade' significa que:", options: ["A) O tratamento deve ser limitado ao mínimo necessário para atingir as finalidades", "B) Os dados devem ser coletados independentemente da finalidade", "C) O controlador pode coletar tudo o que desejar", "D) É vedada a anonimização", "E) O consentimento é irrelevante"], correct: "A", explanation: "Art. 6º, III: necessidade – o tratamento deve ser limitado ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes e proporcionais." },
+        { text: "A LGPD estabelece que o prazo para a ANPD processar e julgar infrações de natureza leve é de, no máximo:", options: ["A) 30 dias", "B) 6 meses", "C) 1 ano", "D) 2 anos", "E) Não há prazo"], correct: "D", explanation: "Art. 52, §7º: o processo administrativo para aplicação de sanção deverá observar o prazo máximo de 2 anos a contar da notificação do agente para a decisão final." },
+        { text: "No compartilhamento de dados com o setor público, a LGPD prevê que:", options: ["A) É sempre vedado", "B) Deve obedecer ao princípio da finalidade e ser comunicado ao titular sempre", "C) O compartilhamento é livre, independente de fundamento", "D) Depende exclusivamente de autorização judicial", "E) Só pode ocorrer mediante licitação"], correct: "B", explanation: "Arts. 23 e 26: o compartilhamento com entes públicos deve observar finalidades específicas e previsão legal, além de garantir transparência sempre que possível." },
+        { text: "A figura do 'operador' de dados na LGPD é aquele que:", options: ["A) Define as finalidades do tratamento", "B) Realiza o tratamento de dados em nome do controlador", "C) Fiscaliza o cumprimento da lei", "D) É sempre pessoa jurídica estrangeira", "E) Tem responsabilidade exclusiva perante o titular"], correct: "B", explanation: "Art. 5º, VII: operador é a pessoa natural ou jurídica que realiza o tratamento de dados em nome do controlador." },
+        { text: "A anonimização dos dados, segundo a LGPD, é definida como:", options: ["A) Utilização de meios técnicos razoáveis para tornar o dado não associável a uma pessoa específica", "B) Transformar dados em linguagem cifrada", "C) Eliminar qualquer possibilidade de reversão", "D) Substituir nomes por códigos", "E) Tornar público todos os dados"], correct: "A", explanation: "Art. 5º, XI: anonimização é a utilização de meios técnicos razoáveis e disponíveis no momento do tratamento, por meio dos quais um dado perde a possibilidade de associação, direta ou indireta, a um indivíduo." },
+        { text: "Caso o titular solicite a portabilidade de seus dados, o controlador deve:", options: ["A) Fornecer em até 15 dias", "B) Recusar se houver segredo de negócio", "C) Fornecer os dados mediante requisição, mesmo que indiretamente possa revelar segredo industrial, desde que não comprometa a proteção", "D) Ignorar o pedido se for empresa de pequeno porte", "E) Cobrar taxa elevada"], correct: "C", explanation: "Art. 18, §7º: a portabilidade pode implicar segredos comerciais, devendo o controlador fornecer os dados, resguardados os segredos, de forma transparente e não onerosa." },
+        { text: "A ANPD pode aplicar sanção de advertência e multa diária. A multa diária tem limite máximo de:", options: ["A) R$ 1.000,00 por dia", "B) R$ 50.000,00 por dia", "C) R$ 2.000.000,00 no total", "D) 1% do faturamento", "E) Não há previsão de multa diária"], correct: "B", explanation: "Art. 52, §6º: a multa diária (astreintes) observará o limite total de R$ 50.000.000,00, mas o valor por dia é fixado pela ANPD em cada caso." },
+        { text: "O direito de petição do titular perante a ANPD pode ser exercido para:", options: ["A) Denunciar tratamento irregular", "B) Solicitar medidas preventivas", "C) Reclamar contra controlador", "D) Todas as alternativas", "E) Apenas para pedido de indenização"], correct: "D", explanation: "Art. 18, §1º: o titular pode formular petição à ANPD contra controlador ou operador, inclusive para solicitar medidas corretivas, reclamações e fiscalização." },
+        { text: "A LGPD estabelece que os controladores devem manter registro das operações de tratamento, especialmente quando baseado em legítimo interesse. Esse registro deve ser:", options: ["A) Mantido em sigilo absoluto", "B) Disponibilizado à ANPD mediante solicitação", "C) Publicado na internet", "D) Exigido apenas para dados sensíveis", "E) Opcional"], correct: "B", explanation: "Art. 37: o controlador deve manter registro das operações de tratamento, que ficará disponível à ANPD e aos titulares mediante procedimento adequado." },
+        { text: "Sobre o término do tratamento de dados pessoais, a LGPD exige a eliminação ou anonimização quando os dados não forem mais necessários. Exceção legítima ocorre quando:", options: ["A) O controlador quiser manter para uso próprio", "B) Houver necessidade de conservação para cumprimento de obrigação legal", "C) O titular se opuser", "D) O operador discordar", "E) A ANPD autorizar o descarte"], correct: "B", explanation: "Art. 16: os dados poderão ser conservados para cumprimento de obrigação legal ou regulatória, estudo por órgão de pesquisa, transferência a terceiro (com consentimento) e uso exclusivo do controlador desde que anonimizado." },
+        { text: "A LGPD determina que o tratamento de dados pessoais para fins de segurança pública e defesa nacional:", options: ["A) Segue integralmente todas as regras da lei", "B) É regulado por legislação específica e pode ter procedimentos simplificados", "C) É vedado", "D) Depende de autorização judicial individual", "E) Não se aplica a órgãos de inteligência"], correct: "B", explanation: "Art. 4º, §1º: o tratamento para fins exclusivos de segurança pública, defesa nacional, segurança do Estado e atividades de investigação rege-se por legislação específica, que deve observar os princípios gerais da LGPD." }
+    ];
+
+    // Garantir que todas as questões tenham explicação válida
+    let userAnswers = new Array(questions.length).fill(null);  // armazena alternativa marcada (ex: "A")
+    let answerRevealed = new Array(questions.length).fill(false); // se já mostrou explicação após marcar
+
+    const container = document.getElementById("questionsContainer");
+    const progressSpan = document.getElementById("progressStats");
+    const resetBtn = document.getElementById("resetQuizBtn");
+    const showAllBtn = document.getElementById("showAllAnswersBtn");
+
+    function renderQuestions() {
+        container.innerHTML = "";
+        questions.forEach((q, idx) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
+            card.setAttribute("data-qidx", idx);
+
+            const numSpan = document.createElement("div");
+            numSpan.className = "q-num";
+            numSpan.innerText = `QUESTÃO ${idx+1}`;
+            const textP = document.createElement("div");
+            textP.className = "question-text";
+            textP.innerText = q.text;
+
+            const optionsDiv = document.createElement("div");
+            optionsDiv.className = "options";
+            q.options.forEach(opt => {
+                const optLetter = opt.charAt(0); // "A)", "B)" ... extrai letra
+                const letter = optLetter;
+                const optText = opt.substring(2).trim(); // remove "A) "
+                const wrapper = document.createElement("div");
+                wrapper.className = "option";
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = `q${idx}`;
+                radio.value = letter;
+                radio.id = `q${idx}_${letter}`;
+                if (userAnswers[idx] === letter) radio.checked = true;
+                radio.addEventListener("change", (e) => {
+                    if (e.target.checked) {
+                        userAnswers[idx] = letter;
+                        answerRevealed[idx] = true;
+                        updateProgress();
+                        updateExplanation(idx, card);
+                    }
+                });
+                const label = document.createElement("label");
+                label.htmlFor = `q${idx}_${letter}`;
+                label.innerText = `${letter}) ${optText}`;
+                wrapper.appendChild(radio);
+                wrapper.appendChild(label);
+                optionsDiv.appendChild(wrapper);
+            });
+
+            const explDiv = document.createElement("div");
+            explDiv.className = "explanation";
+            explDiv.id = `expl_${idx}`;
+            if (answerRevealed[idx] && userAnswers[idx]) {
+                updateExplanation(idx, card); // preenche já
+            }
+
+            card.appendChild(numSpan);
+            card.appendChild(textP);
+            card.appendChild(optionsDiv);
+            card.appendChild(explDiv);
+            container.appendChild(card);
+        });
+        updateProgress();
+    }
+
+    function updateExplanation(idx, cardElement) {
+        const explDiv = document.getElementById(`expl_${idx}`);
+        if (!explDiv) return;
+        const selected = userAnswers[idx];
+        const question = questions[idx];
+        const isCorrect = (selected === question.correct);
+        let explanationHtml = `<strong>📘 Resposta correta: ${question.correct}</strong><br>`;
+        explanationHtml += question.explanation;
+        if (selected && !isCorrect) {
+            explanationHtml = `<strong>⚠️ Você marcou ${selected} – Resposta correta: ${question.correct}</strong><br>${question.explanation}`;
+            explDiv.className = "explanation show wrong-exp";
+        } else if (selected && isCorrect) {
+            explDiv.className = "explanation show correct-exp";
+        } else {
+            explDiv.className = "explanation show";
+        }
+        explDiv.innerHTML = explanationHtml;
+    }
+
+    function updateProgress() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        progressSpan.innerText = `📌 ${answered} de ${questions.length} respondidas`;
+    }
+
+    function resetQuiz() {
+        userAnswers = new Array(questions.length).fill(null);
+        answerRevealed = new Array(questions.length).fill(false);
+        renderQuestions();
+    }
+
+    function showAllCorrectAnswers() {
+        // revela todas as respostas corretas sem alterar as escolhas
+        for (let i = 0; i < questions.length; i++) {
+            if (userAnswers[i] === null) {
+                userAnswers[i] = ""; // não marca nada, mas força explicação mostrando correta
+                answerRevealed[i] = true;
+            } else {
+                answerRevealed[i] = true;
+            }
+            const card = document.querySelector(`.question-card[data-qidx="${i}"]`);
+            if (card) {
+                // Atualiza visual da explicação
+                const explDiv = document.getElementById(`expl_${i}`);
+                if (explDiv) {
+                    const isCorrect = (userAnswers[i] === questions[i].correct);
+                    let correctLetter = questions[i].correct;
+                    let explanationHtml = `<strong>📘 Gabarito: ${correctLetter}</strong><br>${questions[i].explanation}`;
+                    if (userAnswers[i] && userAnswers[i] !== correctLetter) {
+                        explanationHtml = `<strong>⚠️ Sua marcação: ${userAnswers[i]} | Correta: ${correctLetter}</strong><br>${questions[i].explanation}`;
+                        explDiv.className = "explanation show wrong-exp";
+                    } else if (userAnswers[i] === correctLetter) {
+                        explDiv.className = "explanation show correct-exp";
+                    } else {
+                        explDiv.className = "explanation show";
+                    }
+                    explDiv.innerHTML = explanationHtml;
+                }
+            }
+        }
+        updateProgress();
+        // re-render para garantir? não precisa, apenas atualiza via DOM
+        // Mas radios não são alterados, só as explicações.
+        // Para manter coerência, forçar atualização nas explicações sem re-render total.
+        for (let i=0; i<questions.length; i++) {
+            const card = document.querySelector(`.question-card[data-qidx="${i}"]`);
+            if(card) updateExplanation(i, card);
+        }
+    }
+
+    // Dark mode toggle
+    const darkToggle = document.getElementById("darkModeToggle");
+    darkToggle.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        const isDark = document.body.classList.contains("dark");
+        localStorage.setItem("lgpdTheme", isDark ? "dark" : "light");
+    });
+    // load theme
+    if (localStorage.getItem("lgpdTheme") === "dark") {
+        document.body.classList.add("dark");
+    }
+
+    resetBtn.addEventListener("click", resetQuiz);
+    showAllBtn.addEventListener("click", showAllCorrectAnswers);
+    renderQuestions();
+</script>
+</body>
+</html>
